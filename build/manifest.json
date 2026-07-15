@@ -1,0 +1,10 @@
+{
+  "name": "Music Player",
+  "short_name": "Music Player",
+  "description": "Your personal music library player",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0f0f23",
+  "theme_color": "#0f0f23",
+  "orientation": "portrait-primary"
+}

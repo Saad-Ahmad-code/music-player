@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0f23" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' blob:; worker-src 'self'; connect-src 'self'; font-src 'self'; form-action 'self'; base-uri 'self'" />
+    <link rel="manifest" href="./manifest.json" />
+    <title>Music Player</title>
+    <link rel="icon" href="data:,">
+    <script type="importmap">
+    { "imports": { "./modules/": "./src/modules/" } }
+    </script>
+  <script type="module" crossorigin src="./assets/main-rcSeVGgf.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-CpbNWnic.css">
+</head>
+
+<body data-accent="purple">
+    <main class="container">
+        <header class="header">
+            <div>
+                <p class="app-kicker">YOUR PERSONAL LIBRARY</p>
+                <h1>Music Player</h1>
+            </div>
+            <div class="header-actions">
+                <button id="shortcuts-toggle" class="theme-toggle" type="button"
+                    aria-label="Keyboard shortcuts">⌨️</button>
+                <button id="theme-toggle" class="theme-toggle" type="button">Light theme</button>
+            </div>
+        </header>
+        <div id="voice-status-bar"></div>
+
+        <nav class="view-tabs" role="tablist" aria-label="Views">
+            <button class="view-tab active" data-view="now-playing" role="tab" aria-selected="true">▶ Now Playing</button>
+            <button class="view-tab" data-view="library" role="tab" aria-selected="false">🎵 Library</button>
+            <button class="view-tab" data-view="browse" role="tab" aria-selected="false">📋 Browse</button>
+        </nav>
+
+        <div class="view-container">
+            <div class="view active" data-view="now-playing">
+
+                <p class="keyboard-shortcuts">Tip: Space = play/pause &middot; Left/Right = skip &middot; M = mute &middot; F =
+                    favorite &middot; L = lyrics &middot; V = visuals</p>
+
+                <audio id="player" preload="metadata"></audio>
+
+                <section id="now-playing-card" class="now-playing-card" hidden>
+                    <div class="album-art-container">
+                        <img id="album-art" src="" alt="" class="album-art" />
+                        <div class="playing-indicator hidden" aria-hidden="true"><span>♪</span><span>♫</span><span>♪</span><span>♫</span></div>
+                    </div>
+                    <div class="now-playing-info">
+                        <p class="eyebrow">Now playing</p>
+                        <div class="now-playing-title" id="now-playing-title">Choose a song</div>
+                        <div class="now-playing-artist" id="now-playing-artist"></div>
+
+                        <div class="playback-stage">
+                            <section class="visualizer-panel" aria-labelledby="visualizer-label">
+                                <div class="stage-heading">
+                                    <span id="visualizer-label" class="stage-label">Audio motion</span>
+                                    <button id="visualizer-toggle-btn" class="stage-toggle" type="button"
+                                        aria-pressed="true">Visuals on</button>
+                                </div>
+                                <canvas id="visualizer-canvas" class="visualizer" role="img"
+                                    aria-label="Animated audio visualizer">Audio visualizer</canvas>
+                            </section>
+
+                            <section id="lyrics-display" class="lyrics-container hidden" aria-labelledby="lyrics-label">
+                                <div class="stage-heading">
+                                    <span id="lyrics-label" class="stage-label">Lyrics</span>
+                                    <span id="lyrics-status" class="lyrics-status" aria-live="polite"></span>
+                                </div>
+                                <div id="lyrics-lines" class="lyrics-lines" aria-live="off"></div>
+                            </section>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="controls" aria-label="Playback controls">
+                    <button id="previous-btn" type="button" class="control-btn">Previous</button>
+                    <button id="play-pause-btn" type="button" class="control-btn main-btn">Play</button>
+                    <button id="next-btn" type="button" class="control-btn">Next</button>
+                    <button id="shuffle-btn" type="button" class="control-btn" aria-pressed="false">Shuffle off</button>
+                    <button id="repeat-btn" type="button" class="control-btn" aria-pressed="false">Repeat off</button>
+                    <button id="gapless-btn" type="button" class="control-btn" aria-pressed="true">Gapless on</button>
+                    <button id="karaoke-btn" type="button" class="control-btn" title="Karaoke mode (K)">🎤 Sing</button>
+                </section>
+
+                <section class="progress-control">
+                    <label>Progress</label>
+                    <input type="range" id="progress" min="0" max="100" value="0" aria-label="Song progress" />
+                    <div id="time-display">00:00 / 00:00</div>
+                </section>
+
+                <section class="volume-control">
+                    <button id="mute-toggle-btn" class="volume-label-btn" type="button">Volume: high</button>
+                    <label class="sr-only" for="volume">Volume</label>
+                    <input type="range" id="volume" min="0" max="1" step="0.05" value="1" />
+                </section>
+
+                <section class="eq-control" aria-labelledby="eq-title">
+                    <div class="eq-header">
+                        <h2 id="eq-title">🎛️ Equalizer</h2>
+                        <button id="eq-toggle-btn" class="text-btn" type="button">Show</button>
+                    </div>
+                    <div id="eq-panel" class="eq-panel hidden">
+                        <div class="eq-presets">
+                            <button class="eq-preset-btn" data-preset="flat">Flat</button>
+                            <button class="eq-preset-btn" data-preset="pop">Pop</button>
+                            <button class="eq-preset-btn" data-preset="rock">Rock</button>
+                            <button class="eq-preset-btn" data-preset="classical">Classical</button>
+                            <button class="eq-preset-btn" data-preset="bass-boost">Bass Boost</button>
+                            <button class="eq-preset-btn" data-preset="vocal">Vocal</button>
+                        </div>
+                        <div class="eq-sliders" id="eq-sliders"></div>
+                    </div>
+                </section>
+
+                <section class="reverb-control" aria-labelledby="reverb-title">
+                    <div class="reverb-header">
+                        <h2 id="reverb-title">🌀 Reverb / Spatial</h2>
+                        <button id="reverb-toggle-btn" class="text-btn" type="button">Show</button>
+                    </div>
+                    <div id="reverb-panel" class="reverb-panel hidden">
+                        <div class="reverb-presets">
+                            <button class="reverb-preset-btn" data-preset="off">Off</button>
+                            <button class="reverb-preset-btn" data-preset="room">Room</button>
+                            <button class="reverb-preset-btn" data-preset="hall">Hall</button>
+                            <button class="reverb-preset-btn" data-preset="cathedral">Cathedral</button>
+                        </div>
+                        <div class="reverb-mix">
+                            <label for="reverb-mix-slider">Mix: <span id="reverb-mix-label">30%</span></label>
+                            <input type="range" id="reverb-mix-slider" min="0" max="100" value="30" />
+                        </div>
+                    </div>
+                </section>
+
+                <section class="player-tools" aria-labelledby="tools-title">
+                    <h2 id="tools-title">Player tools</h2>
+                    <div class="tool-grid">
+                        <label>Playback speed
+                            <select id="playback-speed">
+                                <option value="0.75">0.75×</option>
+                                <option value="1" selected>1× Normal</option>
+                                <option value="1.25">1.25×</option>
+                                <option value="1.5">1.5×</option>
+                                <option value="2">2×</option>
+                            </select>
+                        </label>
+                        <label>Sleep timer
+                            <select id="sleep-timer">
+                                <option value="0">Off</option>
+                                <option value="5">5 minutes</option>
+                                <option value="15">15 minutes</option>
+                                <option value="30">30 minutes</option>
+                                <option value="45">45 minutes</option>
+                                <option value="60">60 minutes</option>
+                            </select>
+                        </label>
+                        <label>Crossfade duration
+                            <input type="range" id="crossfade-duration" min="0" max="10" step="0.5" value="2">
+                            <span id="crossfade-duration-display">2.0s</span>
+                        </label>
+                        <label>Accent color
+                            <select id="accent-picker">
+                                <option value="purple">Purple</option>
+                                <option value="teal">Teal</option>
+                                <option value="rose">Rose</option>
+                                <option value="orange">Orange</option>
+                            </select>
+                        </label>
+                        <label id="replaygain-control" style="display: flex; flex-direction: column; gap: 6px;">
+                            <span style="display: flex; align-items: center; gap: 6px;">
+                                🔊 Volume Normalization
+                                <span id="replaygain-status"
+                                    style="font-size: 0.7rem; color: var(--muted); font-weight: 400;">(off)</span>
+                            </span>
+                            <button id="replaygain-toggle-btn" class="control-btn" type="button"
+                                style="padding: 6px 12px; font-size: 0.75rem;">Enable</button>
+                            <span id="replaygain-display" style="font-size: 0.7rem; color: var(--muted);">—</span>
+                        </label>
+                    </div>
+                    <p id="sleep-status" class="tool-status" aria-live="polite"></p>
+                </section>
+
+                <section aria-labelledby="queue-title">
+                    <h2 id="queue-title">Up next</h2>
+                    <div class="queue-section">
+                        <div class="queue" id="queue"></div>
+                    </div>
+                </section>
+
+                <section aria-labelledby="recent-title">
+                    <h2 id="recent-title">Recently played</h2>
+                    <div class="recently-played" id="recently-played"></div>
+                </section>
+
+                <section aria-labelledby="favorites-title">
+                    <h2 id="favorites-title">Favorites</h2>
+                    <div class="favorites" id="favorites"></div>
+                </section>
+            </div>
+
+            <div class="view" data-view="library">
+                <div class="search-bar">
+                    <label class="sr-only" for="search">Search songs</label>
+                    <input type="search" id="search" placeholder="Search songs or artists..." autocomplete="off" />
+                    <button id="search-clear" class="search-clear" type="button" hidden
+                        aria-label="Clear search">&times;</button>
+                </div>
+
+                <section class="library-tools" aria-labelledby="library-tools-title">
+                    <h2 id="library-tools-title">Your music</h2>
+                    <div class="library-actions">
+                        <label class="upload-btn" for="music-files">+ Add audio files</label>
+                        <input id="music-files" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac" multiple hidden />
+                        <button id="export-library-btn" class="secondary-btn" type="button">Export backup</button>
+                        <label class="secondary-btn import-label" for="import-library-file">Restore backup</label>
+                        <input id="import-library-file" type="file" accept="application/json,.json" hidden />
+                        <button id="clear-uploaded-btn" class="danger-btn" type="button" disabled>Remove added songs</button>
+                    </div>
+                    <p class="library-help">Audio files are kept in this browser. Backups include your added tracks, custom
+                        covers, playlists, and settings.</p>
+                    <p id="library-status" class="library-status" role="status"></p>
+                </section>
+
+                <section aria-labelledby="playlist-title">
+                    <div class="section-heading">
+                        <div>
+                            <h2 id="playlist-title">Library</h2>
+                            <p id="playlist-summary" class="section-summary"></p>
+                        </div>
+                    </div>
+                    <div class="playlist" id="playlist"></div>
+                </section>
+
+                <section id="library-editor" class="library-editor hidden" aria-labelledby="library-editor-title">
+                    <div class="section-heading">
+                        <div>
+                            <h2 id="library-editor-title">Edit track</h2>
+                            <p id="library-editor-summary" class="section-summary"></p>
+                        </div>
+                        <div class="section-heading-actions">
+                            <span id="lib-editor-dirty" class="dirty-indicator hidden" title="Unsaved changes">●</span>
+                            <button id="close-library-editor-btn" class="icon-btn" type="button" aria-label="Close editor">&times;</button>
+                        </div>
+                    </div>
+                    <form id="library-editor-form">
+                        <fieldset>
+                            <legend>Metadata</legend>
+                            <label>Title
+                                <input id="lib-editor-title" type="text" maxlength="100" required />
+                            </label>
+                            <label>Artist
+                                <input id="lib-editor-artist" type="text" maxlength="100" required />
+                            </label>
+                            <label>Cover image URL
+                                <input id="lib-editor-cover-url" type="url" placeholder="https://..." />
+                            </label>
+                            <label>Or upload cover
+                                <input id="lib-editor-cover-file" type="file" accept="image/*" />
+                            </label>
+                            <div class="cover-preview">
+                                <img id="lib-editor-cover-preview" src="" alt="Cover preview" />
+                            </div>
+                            <button id="lib-editor-remove-cover" type="button" class="text-btn">Remove cover</button>
+                            <label>Lyrics
+                                <textarea id="lib-editor-lyrics" rows="6" placeholder="Optional song lyrics..."></textarea>
+                            </label>
+                        </fieldset>
+
+                        <fieldset id="trim-fieldset">
+                            <legend>Audio trim</legend>
+                            <canvas id="lib-editor-waveform" class="waveform-canvas" height="100" data-trimming="false"></canvas>
+                            <div class="editor-row">
+                                <label>Start time (s)
+                                    <input id="lib-editor-trim-start" type="number" min="0" step="0.5" value="0" />
+                                </label>
+                                <label>End time (s)
+                                    <input id="lib-editor-trim-end" type="number" min="0" step="0.5" value="0" placeholder="0 = end" />
+                                </label>
+                            </div>
+                            <div class="editor-row">
+                                <button id="lib-editor-trim-preview" type="button" class="text-btn" title="Preview playback from the trim start point">Preview from start</button>
+                                <button id="lib-editor-trim-reset" type="button" class="text-btn muted-btn">Reset trim</button>
+                            </div>
+                            <p id="lib-editor-trim-warning" class="field-warning hidden"></p>
+                        </fieldset>
+
+                        <fieldset id="fade-fieldset">
+                            <legend>Fade</legend>
+                            <div class="editor-row">
+                                <label>Fade in (s)
+                                    <input id="lib-editor-fade-in" type="number" min="0" max="30" step="0.5" value="0" />
+                                </label>
+                                <label>Fade out (s)
+                                    <input id="lib-editor-fade-out" type="number" min="0" max="30" step="0.5" value="0" />
+                                </label>
+                            </div>
+                            <button id="lib-editor-fade-reset" type="button" class="text-btn muted-btn">Reset fade</button>
+                        </fieldset>
+
+                        <fieldset id="speed-fieldset">
+                            <legend>Volume & speed</legend>
+                            <div class="editor-row">
+                                <label>Gain (dB)
+                                    <input id="lib-editor-gain" type="range" min="-12" max="12" step="0.5" value="0" />
+                                    <span id="lib-editor-gain-label">0 dB</span>
+                                </label>
+                                <label>Speed
+                                    <select id="lib-editor-speed">
+                                        <option value="0.5">0.5×</option>
+                                        <option value="0.75">0.75×</option>
+                                        <option value="1" selected>1× Normal</option>
+                                        <option value="1.25">1.25×</option>
+                                        <option value="1.5">1.5×</option>
+                                        <option value="2">2×</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="level-meter" id="lib-editor-level-meter">
+                                <div class="level-meter-label">Level</div>
+                                <div class="level-meter-track">
+                                    <div id="lib-editor-level-bar" class="level-bar" style="width:0%"></div>
+                                </div>
+                            </div>
+                            <button id="lib-editor-speed-reset" type="button" class="text-btn muted-btn">Reset volume & speed</button>
+                        </fieldset>
+
+                        <div class="editor-toolbar">
+                            <div class="editor-toolbar-left">
+                                <button id="lib-editor-undo" type="button" class="text-btn" disabled title="Undo">↩ Undo</button>
+                                <button id="lib-editor-redo" type="button" class="text-btn" disabled title="Redo">↪ Redo</button>
+                            </div>
+                            <span id="lib-editor-history-position" class="history-pos"></span>
+                        </div>
+
+                        <div class="dialog-actions">
+                            <button type="submit" class="upload-btn">Save changes</button>
+                            <button id="lib-editor-cancel" type="button" class="secondary-btn">Cancel</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <div class="view" data-view="browse">
+                <section class="playlist-manager" aria-labelledby="playlists-title">
+                    <div class="section-heading">
+                        <div>
+                            <h2 id="playlists-title">Playlists</h2>
+                            <p>Create playlists and drag tracks to change their order.</p>
+                        </div>
+                        <button id="show-all-songs-btn" class="text-btn" type="button" hidden>Show all songs</button>
+                    </div>
+                    <div class="playlist-create">
+                        <label class="sr-only" for="playlist-name">New playlist name</label>
+                        <input id="playlist-name" type="text" maxlength="50" placeholder="New playlist name" />
+                        <button id="create-playlist-btn" class="secondary-btn" type="button">Create playlist</button>
+                    </div>
+                    <div id="playlists" class="playlists"></div>
+                </section>
+
+                <section id="smart-playlist-container" aria-labelledby="smart-playlist-title"></section>
+
+                <section class="shared-playlists-section" aria-labelledby="shared-playlists-title">
+                    <div class="section-heading">
+                        <div>
+                            <h2 id="shared-playlists-title">🌐 Shared Playlists</h2>
+                            <p>Share your playlists with others via a link.</p>
+                        </div>
+                    </div>
+                    <div class="shared-playlists-actions">
+                        <button id="share-current-playlist-btn" class="control-btn" type="button">Share current
+                            playlist</button>
+                    </div>
+                    <div id="shared-playlists-container" class="shared-playlists-container"></div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <section id="karaoke-overlay" class="karaoke-overlay hidden" aria-label="Karaoke mode">
+        <button id="karaoke-close-btn" class="karaoke-close" type="button" aria-label="Exit karaoke">&times;</button>
+        <div id="karaoke-bg" class="karaoke-bg"></div>
+        <div class="karaoke-content">
+            <div id="karaoke-song-info" class="karaoke-song-info">
+                <span id="karaoke-title"></span>
+                <span id="karaoke-artist"></span>
+            </div>
+            <div id="karaoke-controls" class="karaoke-controls">
+                <label class="karaoke-control-group">
+                    <span>Size</span>
+                    <input id="karaoke-font-size" type="range" min="1" max="4" step="0.25" value="2.2" />
+                </label>
+                <label class="karaoke-control-group">
+                    <span>Speed</span>
+                    <select id="karaoke-speed" class="karaoke-speed-select">
+                        <option value="0.5">0.5x</option>
+                        <option value="0.75">0.75x</option>
+                        <option value="1" selected>1x</option>
+                        <option value="1.25">1.25x</option>
+                        <option value="1.5">1.5x</option>
+                        <option value="2">2x</option>
+                    </select>
+                </label>
+            </div>
+            <div id="karaoke-lines" class="karaoke-lines"></div>
+            <div class="karaoke-progress-track">
+                <div id="karaoke-progress" class="karaoke-progress-fill"></div>
+            </div>
+        </div>
+    </section>
+
+    <button id="voice-toggle-btn" type="button" aria-label="Toggle voice control" title="Toggle voice control" hidden>🎙️</button>
+
+    <aside id="mini-player" class="mini-player" hidden aria-label="Mini player">
+        <div id="voice-mini-indicator" class="hidden" title="Voice control active"></div>
+        <img id="mini-cover" src="" alt="" />
+        <div class="mini-info">
+            <strong id="mini-title">Choose a song</strong>
+            <span id="mini-artist"></span>
+        </div>
+        <div class="mini-progress">
+            <input type="range" id="mini-progress" min="0" max="100" value="0" aria-label="Mini progress" />
+            <span id="mini-time">00:00 / 00:00</span>
+        </div>
+        <div class="mini-controls">
+            <button id="mini-play-btn" aria-label="Play">Play</button>
+            <button id="mini-next-btn" aria-label="Next">Next</button>
+            <div class="mini-volume-wrap">
+                <button id="mini-volume-btn" aria-label="Mute">🔊</button>
+                <input type="range" id="mini-volume" min="0" max="1" step="0.05" value="1" aria-label="Volume" />
+            </div>
+        </div>
+    </aside>
+
+    <dialog id="track-editor" class="app-dialog">
+        <form id="track-editor-form">
+            <div class="dialog-heading">
+                <h2>Edit track</h2><button id="close-editor-btn" class="icon-btn" type="button"
+                    aria-label="Close">&times;</button>
+            </div>
+            <label>Title<input id="editor-title" type="text" maxlength="100" required /></label>
+            <label>Artist<input id="editor-artist" type="text" maxlength="100" required /></label>
+            <label>Cover image file<input id="editor-cover-file" type="file" accept="image/*" /></label>
+            <label>Or cover image URL<input id="editor-cover-url" type="url"
+                    placeholder="https://example.com/cover.jpg" /></label>
+            <div class="cover-preview"><img id="editor-cover-preview" src="" alt="Cover preview" /></div>
+            <label>Lyrics (timestamps optional, e.g. [00:12]Line text)
+                <textarea id="editor-lyrics" rows="6"
+                    placeholder="[00:12]First line&#10;[00:22]Second line&#10;..."></textarea>
+            </label>
+            <div class="dialog-actions">
+                <button id="remove-cover-btn" class="text-btn" type="button">Remove custom cover</button>
+                <button id="save-track-btn" class="control-btn" type="submit">Save changes</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="playlist-picker" class="app-dialog picker-dialog">
+        <div class="dialog-heading">
+            <h2>Add to playlist</h2><button id="close-picker-btn" class="icon-btn" type="button"
+                aria-label="Close">&times;</button>
+        </div>
+        <p id="playlist-picker-track"></p>
+        <div id="playlist-picker-options" class="picker-options"></div>
+    </dialog>
+
+    <dialog id="shortcuts-dialog" class="app-dialog">
+        <div class="dialog-heading">
+            <h2>⌨️ Keyboard Shortcuts</h2>
+            <button id="close-shortcuts-btn" class="icon-btn" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div
+            style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; margin-top: 12px; font-size: 0.92rem;">
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">Space</kbd>
+                Play / Pause</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">→</kbd>
+                Next track</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">←</kbd>
+                Previous track</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">↑</kbd>
+                Volume up</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">↓</kbd>
+                Volume down</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">M</kbd>
+                Mute / Unmute</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">F</kbd>
+                Toggle favorite</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">L</kbd>
+                Toggle lyrics</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">V</kbd>
+                Toggle visualizer</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">R</kbd>
+                Toggle repeat</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">S</kbd>
+                Toggle shuffle</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">N</kbd>
+                Toggle volume normalization</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">P</kbd>
+                Focus smart playlist search</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">E</kbd>
+                Toggle equalizer</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">B</kbd>
+                Toggle reverb</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">K</kbd>
+                Toggle karaoke mode</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">Ctrl+Shift+V</kbd>
+                Toggle voice control</div>
+            <div><kbd
+                    style="background: var(--surface-soft); padding: 2px 10px; border-radius: 4px; border: 1px solid var(--border);">?</kbd>
+                Show shortcuts</div>
+        </div>
+        <p style="color: var(--muted); font-size: 0.8rem; margin-top: 16px; text-align: center;">Shortcuts work when no
+            input field is focused.</p>
+    </dialog>
+
+    <script id="songs-data" type="application/json">[
+  {"id":"khasara","title":"Khasara","artist":"Abdul Hannan & Samar Jafri","file":"khasara-abdul-hannan-samar-jafri.mp3","duration":"4:32","cover":"https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300&h=300&fit=crop","lyrics":"[00:00]\n[00:13]Karti ja Karti ja\n[00:17]Mere dil ko tu chakna choor\n[00:20]Karti ja karti ja\n[00:24]Zaahir jo tera ye ghuroor\n[00:29]Mujhay tu ye bataati ja\n[00:31]Is zakhm ka marham kia\n[00:36]Kyun thori rasm-e-wafa\n[00:38]Imtehaan bara hai na\n[00:43]Kaisay ye huwa khasaara\n[00:47]Na mai sambhla dubaara\n[00:50]Aaye na karaar dil ko\n[00:53]Hai bebasi yahan\n[00:58]Haan maine to tha nibhaaya\n[01:01]Saath bara\n[01:05]Tu nahi to khaak dhundu\n[01:08]Manzileyn yahan\n[01:11]Tu rooth jaa\n[01:14]Qubool naa humain\n[01:18]Tu door jaa\n[01:21]Tou khaaq hum jiyen\n[01:26]Qurbat jou thi\n[01:29]Jhoot se bhari\n[01:33]Rooh meri tum\n[01:36]Dekey tou jaatin\n[01:40]Lou karte hein tumse duri\n[01:47]Kahani teri meri hai adhuri\n[01:54]Hai dua sada tum\n[01:58]Rahou jahan bhi jaana\n[02:01]Tu jeeta main haara\n[02:05]Reh hi gaya kehne ko kia\n[02:09]Haan maine tou tha nibhaya\n[02:12]Saath bara\n[02:16]Tu nahi tou khaaq dhoondoon\n[02:19]Manzilein yahan\n[02:23]Kaisay ye huwa khasaara\n[02:27]Na mai sambhla dubaara\n[02:30]Aaye na karaar dil ko\n[02:33]Hai bebasi yahan"},
+  {"id":"paaro","title":"Paaro","artist":"Aditya Rikhari","file":"07111.mp3","duration":"2:34","cover":"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=300&fit=crop","lyrics":"[00:13]Paaro\n[00:16]meri paaro\n[00:20]Ishaaron-ishaaron\n[00:22]mein baat samajh lena\n[00:27]Dil ke tukde hazaron\n[00:34]Bikharne se pehle aaj pakad lena\n[00:40]Ke sharabe khatam\n[00:42]diye saare zakham\n[00:44]tere bhar na sake, sohneya\n[00:47]Ho na raatein khatam\n[00:49]ke sula de sanam\n[00:51]mujhe baahon mein mera\n[00:54]Ek jaan gayi\n[00:56]ek jaati nahi\n[00:57]ek aur sitam na kar\n[01:01]Jise paana tha\n[01:03]use kho baithen\n[01:04]yeh kaafi nahi hai kya?\n[01:07][Instrumental]\n[01:23]Ke ab kuch hosh nahi hai\n[01:26]Tu mujhko pila degi kya?\n[01:30]Main pee kar jo bhi kahunga\n[01:33]Tu subah bhula degi kya?\n[01:36]Tu baahon mein rakh le do pal\n[01:40]phir chaahe door hata de\n[01:43]Main god mein rakh loon agar sar\n[01:46]tu mujhko sula degi kya?\n[01:49]Jaati nahi\n[01:51]teri yaadein kasam se\n[01:52]Ke dil ka bharam hai tu\n[01:56]Baaki nahi, ab koi sharam\n[01:59]Jaana ek dharam hai tu\n[02:03]Jo kehti thi\n[02:04]Mat piyo na\n[02:06]Meri jaan zeher hain yeh\n[02:09]Use dekhta hoon koi gair chhuye\n[02:13]Ab aur zehe kya piyoon?"},
+  {"id":"inaam","title":"Inaam","artist":"Anuv Jain","file":"Inaam.mp3","duration":"4:17","cover":"https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&h=300&fit=crop","lyrics":"[00:08]Inaam, inaam, yeh duniya\n[00:20]Kuch bhi nahi, kuch bhi nahi\n[00:32]Inaam, inaam, teri yaari\n[00:44]Sab se pyari, sab se pyari"},
+  {"id":"afsos","title":"Afsos","artist":"Anuv Jain","file":"afsoos.mp3","duration":"3:11","cover":"images.jpg","lyrics":"[00:11]Haan, teri yaadan yaadan\n[00:14]Teri yaadan le ke betha\n[00:17]kai raatan, raatan\n[00:20]Par ajj, ehna raatan pichhon\n[00:24]Mainu sab sach nazar ae aunda\n[00:27]kivein aakhan, aakhan?\n[00:30]Jo guroor si, o fizool si\n[00:33]Mainu aj pata laga ki kasoor si\n[00:35]Mere dil de noor, main si mash-hoor\n[00:38]Tainu karta door, o bekasoor\n[00:40]Kinj gairan nu mein apna mann\n[00:43]Mileya mere apne nu gair ban\n[00:45]Ae taan zaroor dil karta choor tera\n[00:50]Te haan, main dunia vekhi\n[00:54]Tere dil nu vekh na paaya main jhalla-jhalla\n[00:58]Karda si wadeya naawan di gallan-gallan\n[01:04]Hun aithe marda jaanda main kalla-kalla\n[01:10]Hun kyun afsos hoea\n[01:14]Hun ki fayda, milna ni\n[01:16]je chaahan chaahan\n[01:20]Main hun ghadi'an de hath te\n[01:23]Kivein modan rukh samay da\n[01:26]te raahan, raahan\n[01:30]Chand pal, do pal teri sunda battan je\n[01:35]Tere naal hi sab kat'da raatan je\n[01:40]Tere hanju dekhda vich barsataan je\n[01:45]Kitte karda tai ae, dil di baatan je\n[01:50]Kaisi shaam si, tere naam si\n[01:52]Jo padeya na main, ki paigham si\n[01:54]Main hairan si, naadan si\n[01:57]Kis gallon meri jaan pareshaan si\n[01:59]Tainu hasda vekh ke baar-baar\n[02:02]Tainu puchhi naa mein kade tere dil di saar\n[02:05]Tera intezaar\n[02:06]meri samjhon baar\n[02:07]Kiddan katey ne tu din meitho haar-haar\n[02:10]Haan, jo pyaar si tera\n[02:13]Thoda vi samjh naa paea main jhalla-jhalla\n[02:20]Haan, eh dil pachhtaave\n[02:23]Tere bin hun reh naa paave eh\n[02:26]kalla-kalla\n[02:29]Hun kyun afsos hoea\n[02:33]Hun ki fayda, milna ni\n[02:35]Je chaahan, chaahan\n[02:39]Main hun ghadi'an de hath te\n[02:43]Kivein modan rukh samay da\n[02:46]Te raahan, raahan"}
+]</script>
+
+</body>
+
+</html>
