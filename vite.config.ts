@@ -6,7 +6,7 @@ export default defineConfig({
   base: './',
   publicDir: 'public',
   build: {
-    outDir: 'build',
+    outDir: 'docs',
     emptyOutDir: true,
     rollupOptions: {
       input: {
